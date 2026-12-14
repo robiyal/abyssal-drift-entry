@@ -51,11 +51,19 @@ function drawLedgerPanel(ctx, state) {
   ctx.fillStyle = '#a63d2a';
   ctx.fillText('Day worth +' + state.ledger.dayCoins + ' coins', 964, 160);
   ctx.fillStyle = PALETTE.ink; ctx.font = '17px Georgia, serif';
-  let y = 194;
-  for (const entry of state.ledger.log.slice(0, 5)) {
+  const shown = state.ledger.log.slice(0, 7);
+  const rowGap = shown.length > 5 ? 23 : 27;
+  let y = 190;
+  for (const entry of shown) {
     ctx.fillText(entry.name, 964, y);
     ctx.textAlign = 'right'; ctx.fillText(entry.kg.toFixed(1) + 'kg +' + entry.coins, 1256, y); ctx.textAlign = 'left';
-    y += 27;
+    y += rowGap;
+  }
+  if (state.ledger.log.length > shown.length) {
+    const subKg = shown.reduce((sum, e) => sum + e.kg, 0);
+    const subCoins = shown.reduce((sum, e) => sum + e.coins, 0);
+    ctx.font = 'italic 15px Georgia, serif';
+    ctx.fillText('latest ' + shown.length + ' of ' + state.ledger.log.length + ' - subtotal ' + subKg.toFixed(1) + 'kg +' + subCoins, 964, y);
   }
   if (state.ledger.log.length === 0) ctx.fillText('No catches yet today', 964, y);
   ctx.font = 'bold 20px Georgia, serif';
@@ -75,16 +83,17 @@ function drawLedgerPanel(ctx, state) {
 function drawFightPanel(ctx, state) {
   const fight = state.hooked;
   const fish = fight.fish;
-  ctx.fillStyle = 'rgba(255,247,230,0.96)'; ctx.fillRect(300, 78, 560, 118);
-  ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 3; ctx.strokeRect(300, 78, 560, 118);
+  ctx.fillStyle = 'rgba(255,247,230,0.96)'; ctx.fillRect(300, 78, 560, 130);
+  ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 3; ctx.strokeRect(300, 78, 560, 130);
   ctx.fillStyle = PALETTE.ink; ctx.textAlign = 'left';
   ctx.font = 'bold 24px Georgia, serif';
   ctx.fillText(fish.species.name + ' ~' + fish.kg.toFixed(1) + 'kg - ' + fish.species.pattern.toUpperCase(), 322, 108);
-  bar(ctx, 322, 122, 400, 20, fight.tension / 118, fight.tension > tensionCapPercent(state.gear) ? '#a63d2a' : '#3aa99e');
+  bar(ctx, 322, 118, 496, 18, fight.tension / 118, fight.tension > tensionCapPercent(state.gear) ? '#a63d2a' : '#3aa99e');
   ctx.font = 'bold 18px Georgia, serif'; ctx.fillStyle = PALETTE.ink;
-  ctx.fillText('TENSION ' + Math.round(fight.tension) + '% / cap ' + tensionCapPercent(state.gear) + '%', 322, 162);
-  bar(ctx, 322, 168, 400, 16, fight.stamina / 100, PALETTE.gold);
-  ctx.fillText('STAMINA ' + Math.round(fight.stamina) + '%', 736, 182);
+  ctx.fillText('TENSION ' + Math.round(fight.tension) + '% / cap ' + tensionCapPercent(state.gear) + '%', 322, 156);
+  bar(ctx, 322, 162, 496, 14, fight.stamina / 100, PALETTE.gold);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.fillText('STAMINA ' + Math.round(fight.stamina) + '%', 322, 194);
 }
 function bar(ctx, x, y, w, h, frac, colour) {
   ctx.fillStyle = '#d8c9a8'; ctx.fillRect(x, y, w, h);
