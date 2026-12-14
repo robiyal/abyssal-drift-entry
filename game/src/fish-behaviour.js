@@ -26,7 +26,7 @@ export function spawnFish(state, index) {
   const kg = range(state.random, species.minKg, species.maxKg);
   return {
     species, kg, zone: zone.id,
-    x: range(state.random, 300, 830), depth: range(state.random, zone.topMetres + 6, zone.bottomMetres - 8),
+    x: range(state.random, 300, 830), depth: range(state.random, zone.topMetres + 6, zone.topMetres + (zone.bottomMetres - zone.topMetres) * 0.6),
     dir: state.random() < 0.5 ? -1 : 1, speed: range(state.random, 14, 34), wobble: state.random() * 6.28,
   };
 }
